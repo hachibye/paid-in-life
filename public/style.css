@@ -43,7 +43,7 @@ header select { grid-area: 1 / 2; }
 ol { list-style: none; }
 #items li { padding: 14px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #items li:last-child { border-bottom: 1px solid var(--line); }
-.handle { width: 36px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 4px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; background: radial-gradient(circle, var(--edge) 1.7px, transparent 2.2px) 0 0 / 8px 8px content-box; padding: 10px; background-clip: content-box; background-origin: content-box; }
+.handle { -webkit-touch-callout: none; width: 36px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 4px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; background: radial-gradient(circle, var(--edge) 1.7px, transparent 2.2px) 0 0 / 8px 8px content-box; padding: 10px; background-clip: content-box; background-origin: content-box; }
 .handle:hover { background-image: radial-gradient(circle, var(--ink) 1.7px, transparent 2.2px); }
 .sorting li { transition: transform .16s; }
 .sorting .dragged { transition: none; position: relative; z-index: 1; background: #fff; box-shadow: 0 0 0 8px #fff, 0 6px 22px 8px rgb(16 28 22 / .22); }

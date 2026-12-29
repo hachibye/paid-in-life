@@ -67,7 +67,7 @@ export function receipt(items, start, end) {
   const daily = items.map((item) => dailyHours(item, units.day).map((h, n) => (units[n ? "weekend" : "workday"] ? h : 0)));
   const dayHours = Math.max(...[0, 1].map((n) => daily.reduce((sum, pair) => sum + pair[n], 0)));
   const wrong = daily.findIndex((pair) => Math.max(...pair) > 24.04); // one thing alone cannot take more than a day
-  return { dayHours, itemHours: wrong < 0 ? 0 : Math.max(...daily[wrong]), overdrawn: dayHours > 24.04, wrong, lines, hours, days: hours / 24, workdays: hours / 8, share, lifeYears: share * LIFE_YEARS, top, periodDays: units.day };
+  return { change: (units.day * 240 - tenths) / 10, dayHours, itemHours: wrong < 0 ? 0 : Math.max(...daily[wrong]), overdrawn: dayHours > 24.04, wrong, lines, hours, days: hours / 24, workdays: hours / 8, share, lifeYears: share * LIFE_YEARS, top, periodDays: units.day };
 }
 
 export function isFullYear(start, end) {

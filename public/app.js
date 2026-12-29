@@ -93,6 +93,7 @@ function row(item, index) {
   };
   const handle = make("button", { type: "button", className: "handle", title: text.move });
   handle.setAttribute("aria-label", say(text.move));
+  handle.oncontextmenu = (event) => event.preventDefault(); // a long press must not open a menu
   handle.onpointerdown = (event) => startDrag(event, index);
   handle.onkeydown = (event) => {
     const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
@@ -150,7 +151,10 @@ function startDrag(event, from) {
   // Scroll when the finger is near the top or the bottom of the screen.
   const tick = () => {
     const floor = document.querySelector(".till").getBoundingClientRect().top;
-    const speed = y < 70 ? (y - 70) / 6 : y > floor - 70 ? (y - floor + 70) / 6 : 0;
+    // Stop at either end of the list, so the row stays in view.
+    const above = boxes[0].top - scrollY < 12;
+    const below = last.top + last.height - scrollY > floor - 12;
+    const speed = y < 70 && above ? (y - 70) / 6 : y > floor - 70 && below ? (y - floor + 70) / 6 : 0;
     if (speed) {
       scrollBy({ top: Math.max(-14, Math.min(14, speed)), behavior: "instant" });
       place();

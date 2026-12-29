@@ -62,6 +62,7 @@ test("a day with more than 24 hours is noticed", () => {
   const eight = (per) => ({ value: 8, unit: "hour", times: 1, per });
   const r = receipt([eight("day"), eight("workday"), eight("day"), eight("day")], ...Y); // sleep, work, rest, waiting
   assert.equal(r.dayHours, 32);
+  assert.equal(r.change, 8760 - r.hours, "change uses the same period as the total");
   assert.ok(r.overdrawn && r.wrong === -1);
   assert.equal(r.top, r.lines[3], "the later item wins a tie");
   assert.ok(!receipt([eight("day"), eight("day"), eight("day")], ...Y).overdrawn, "exactly 24 hours is fine");

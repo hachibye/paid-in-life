@@ -214,8 +214,8 @@ const THEMES = {
       p.rule({ dash: [9, 7], before: 10, after: 8 });
       p.row(d.t.total, `${d.total}${d.gapHours}`, { size: 46, weight: 700 });
       p.gap(4);
-      p.row(d.t.payment, d.t.life, { size: 23 });
-      p.row(d.t.change, d.change, { size: 23, right: d.overdrawn ? { color: p.alarm, weight: 700 } : {} });
+      p.row(d.t.payment, d.paid, { size: 23 });
+      p.row(d.t.change, d.change, { size: 23, right: d.short ? { color: p.alarm, weight: 700 } : {} });
       p.rule({ dash: [9, 7], before: 12, after: 8 });
       facts(d).forEach((fact) => p.para(fact, { size: 22, lead: 1.5 }));
       p.gap(22);
@@ -678,6 +678,7 @@ export function printable(result, state, today) {
   const one = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const short = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const percent = new Intl.NumberFormat(lang, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const unit = lang === "en" ? " h" : ` ${t.hours}`;
   const slash = (iso) => iso.replaceAll("-", "/");
   const period = isFullYear(state.start, state.end) ? fill(t.year, { y: state.start.slice(0, 4) }) : `${slash(state.start)}–${slash(state.end)}`;
   const say = (template, n) => fill(template, { n, l: LIFE_YEARS });
@@ -690,7 +691,7 @@ export function printable(result, state, today) {
     customer: state.customer.trim() || t.you,
     today: slash(today),
     number: String((result.lines.reduce((n, line) => n * 31 + line.tenths, 7) % 900000) + 100000),
-    gapHours: lang === "en" ? " h" : ` ${t.hours}`,
+    gapHours: unit,
     lines: result.lines.map(({ item, count, tenths }) => ({
       name: itemName(item, lang),
       hours: one.format(tenths / 10),
@@ -710,7 +711,10 @@ export function printable(result, state, today) {
     fromCode: code(state.start), toCode: code(state.end), fromYear: state.start.slice(0, 4), toYear: state.end.slice(0, 4),
     overdrawn: result.overdrawn ? fill(t.overdrawn, { n: short.format(result.dayHours) }) : "",
     roast: t.roast[roastFor(result, state)],
-    change: result.overdrawn ? `${one.format(24 - result.dayHours)}${lang === "en" ? " h" : ` ${t.hours}`}` : "0",
+    // Total, payment and change all cover the whole period, so the reader can check the sum.
+    paid: `${one.format(result.periodDays * 24)}${unit}`,
+    change: `${one.format(result.change)}${unit}`,
+    short: result.change < 0,
   };
 }
 
