@@ -91,10 +91,89 @@ function row(item, index) {
     draw();
     ($("items").children[Math.min(index, items().length - 1)]?.querySelector("input") || $("add")).focus();
   };
+  const handle = make("button", { type: "button", className: "handle", title: text.move });
+  handle.setAttribute("aria-label", say(text.move));
+  handle.onpointerdown = (event) => startDrag(event, index);
+  handle.onkeydown = (event) => {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    if (moveItem(index, index + step)) {
+      $("items").children[index + step].querySelector(".handle").focus();
+      notify(`${title}: ${index + step + 1} / ${items().length}`);
+    }
+  };
   const how = make("div", { className: "how" });
   if (state.lang === "en") how.append(value, unit, make("span", { textContent: "×" }), times, per);
   else how.append(per, times, make("span", { textContent: `${text.timesUnit} ×` }), value, unit);
-  return make("li", {}, make("div", { className: "top" }, name, make("output"), remove), how);
+  return make("li", {}, make("div", { className: "top" }, handle, name, make("output"), remove), how);
+}
+
+function moveItem(from, to) {
+  if (to < 0 || to >= items().length || to === from) return false;
+  items().splice(to, 0, ...items().splice(from, 1));
+  build();
+  draw();
+  return true;
+}
+
+// Rows only slide while dragging; the list is rebuilt once, on release.
+function startDrag(event, from) {
+  if (event.button !== 0 || items().length < 2) return;
+  event.preventDefault();
+  const rows = [...$("items").children];
+  const boxes = rows.map((li) => ({ top: li.getBoundingClientRect().top + scrollY, height: li.offsetHeight }));
+  const own = boxes[from];
+  const last = boxes[boxes.length - 1];
+  const startY = event.clientY + scrollY;
+  const { pointerId } = event;
+  let y = event.clientY;
+  let to = from;
+  let frame;
+  rows[from].classList.add("dragged");
+  $("items").classList.add("sorting");
+
+  const place = () => {
+    const shift = Math.max(boxes[0].top - own.top, Math.min(last.top + last.height - own.top - own.height, y + scrollY - startY));
+    const top = own.top + shift;
+    to = from;
+    boxes.forEach((box, n) => {
+      const middle = box.top + box.height / 2;
+      if (n < from && top < middle) to -= 1;
+      if (n > from && top + own.height > middle) to += 1;
+    });
+    rows.forEach((li, n) => {
+      const slide = n === from ? shift : n > from && n <= to ? -own.height : n < from && n >= to ? own.height : 0;
+      li.style.transform = slide ? `translateY(${slide}px)` : "";
+    });
+  };
+  // Scroll when the finger is near the top or the bottom of the screen.
+  const tick = () => {
+    const floor = document.querySelector(".till").getBoundingClientRect().top;
+    const speed = y < 70 ? (y - 70) / 6 : y > floor - 70 ? (y - floor + 70) / 6 : 0;
+    if (speed) {
+      scrollBy({ top: Math.max(-14, Math.min(14, speed)), behavior: "instant" });
+      place();
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  const move = (e) => {
+    if (e.pointerId !== pointerId) return;
+    y = e.clientY;
+    place();
+  };
+  const end = (e) => {
+    if (e.type === "keydown" ? e.key !== "Escape" : e.pointerId !== pointerId) return;
+    cancelAnimationFrame(frame);
+    for (const type of ["pointermove", "pointerup", "pointercancel", "keydown"]) removeEventListener(type, type === "pointermove" ? move : end);
+    rows.forEach((li) => { li.style.transform = ""; });
+    rows[from].classList.remove("dragged");
+    $("items").classList.remove("sorting");
+    if (e.type === "pointerup" && moveItem(from, to)) $("items").children[to].querySelector(".handle").focus({ preventScroll: true });
+  };
+  addEventListener("pointermove", move);
+  for (const type of ["pointerup", "pointercancel", "keydown"]) addEventListener(type, end);
+  frame = requestAnimationFrame(tick);
 }
 
 function addItem(item) {
@@ -188,7 +267,7 @@ function showReceipt() {
 }
 
 let quiet;
-function say(message) {
+function notify(message) {
   $("said").textContent = message;
   clearTimeout(quiet);
   quiet = setTimeout(() => { $("said").textContent = ""; }, 5000);
@@ -208,7 +287,7 @@ $("download").onclick = async () => {
   const url = URL.createObjectURL(await image());
   make("a", { href: url, download: fileName() }).click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
-  return say(TEXT[state.lang].saved);
+  return notify(TEXT[state.lang].saved);
 };
 
 $("share").onclick = async () => {
@@ -222,9 +301,9 @@ $("share").onclick = async () => {
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.write([new ClipboardItem({ "image/png": image() })]);
-    say(TEXT[state.lang].copied);
+    notify(TEXT[state.lang].copied);
   } catch {
-    say(TEXT[state.lang].failed);
+    notify(TEXT[state.lang].failed);
   }
 };
 

@@ -43,7 +43,12 @@ header select { grid-area: 1 / 2; }
 ol { list-style: none; }
 #items li { padding: 14px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #items li:last-child { border-bottom: 1px solid var(--line); }
-.top { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; }
+.handle { width: 36px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 4px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; background: radial-gradient(circle, var(--edge) 1.7px, transparent 2.2px) 0 0 / 8px 8px content-box; padding: 10px; background-clip: content-box; background-origin: content-box; }
+.handle:hover { background-image: radial-gradient(circle, var(--ink) 1.7px, transparent 2.2px); }
+.sorting li { transition: transform .16s; }
+.sorting .dragged { transition: none; position: relative; z-index: 1; background: #fff; box-shadow: 0 0 0 8px #fff, 0 6px 22px 8px rgb(16 28 22 / .22); }
+.sorting, .sorting * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; }
 .top input { border-color: transparent; padding-inline: 0; font-weight: 600; background: none; }
 .top input:hover { border-bottom-color: var(--edge); }
 .top output { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -97,7 +102,7 @@ dialog img { display: block; margin: 14px auto; max-width: 100%; max-height: 66d
   #said:empty { display: none; }
   #said { flex-basis: 100%; text-align: center; }
 }
-@media (prefers-reduced-motion: reduce) { .print { animation: none; } .stage { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .print { animation: none; } .sorting li { transition: none; } .stage { transition: none; } }
 /* Safari ignores the height of native selects, so the arrow is drawn here. */
 select { appearance: none; -webkit-appearance: none; padding-right: 32px; background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 17px) 55% / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - 11px) 55% / 6px 6px no-repeat; background-color: #fff; }
 @media (max-width: 480px) {
