@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>人生時間收據｜Time Receipt</title>
+<meta name="description" content="如果時間是一種貨幣，你今年都花在哪裡？填幾個數字，印一張時間收據給自己。">
+<meta name="theme-color" content="#a9cbb9">
+<meta property="og:type" content="website">
+<meta property="og:title" content="人生時間收據｜Time Receipt">
+<meta property="og:description" content="如果時間是一種貨幣，你今年都花在哪裡？">
+<meta property="og:url" content="https://paid-in-life.pages.dev/">
+<meta property="og:image" content="https://paid-in-life.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="三張時間收據：電影票、便利商店收據與精品帳單">
+<link rel="canonical" href="https://paid-in-life.pages.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <section class="stage" id="stage">
+    <div class="slot"><canvas id="receipt" width="1080" height="1350" role="img"></canvas></div>
+  </section>
+  <div class="desk">
+    <header>
+      <h1 data-t="question">如果時間是一種貨幣，你今年都花在哪裡？</h1>
+      <p data-t="intro"></p>
+      <select id="lang" data-label="languageLabel"></select>
+    </header>
+
+    <fieldset class="modes"><legend class="quiet" data-t="modeLabel"></legend><div id="modes"></div></fieldset>
+
+    <section aria-labelledby="style-title">
+      <h2 id="style-title" data-t="styleLabel"></h2>
+      <div class="choices" id="styles" role="group" aria-labelledby="style-title"></div>
+      <div class="choices" id="formats" role="group" data-label="formatLabel"></div>
+    </section>
+
+    <section aria-labelledby="items-title">
+      <h2 id="items-title" data-t="itemsLabel"></h2>
+      <ol id="items"></ol>
+      <p class="notice" id="over" role="status" hidden></p>
+      <div class="adders"><button type="button" class="line" id="add" data-t="add"></button><span id="extras"></span></div>
+      <p class="notice" id="full" hidden data-t="full"></p>
+    </section>
+
+    <section aria-labelledby="period-title">
+      <h2 id="period-title" data-t="periodLabel"></h2>
+      <div class="choices" id="periods" role="group" aria-labelledby="period-title"></div>
+      <div class="dates" id="dates" hidden>
+        <label><span data-t="from"></span><input type="date" id="start" min="1900-01-01" max="2200-12-31"></label>
+        <label><span data-t="to"></span><input type="date" id="end" min="1900-01-01" max="2200-12-31"></label>
+      </div>
+      <p class="notice" id="bad-period" role="alert" hidden data-t="badPeriod"></p>
+      <p class="hint" data-t="workdayNote"></p>
+    </section>
+
+    <section aria-labelledby="details-title">
+      <h2 id="details-title" data-t="detailsLabel"></h2>
+      <label class="field"><span data-t="closing"></span><textarea id="closing" rows="2" maxlength="90" aria-describedby="closing-hint"></textarea></label>
+      <p class="hint" id="closing-hint" data-t="closingHint"></p>
+      <label class="field"><span data-t="customer"></span><input id="customer" maxlength="24" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" id="signature"><span data-t="signature"></span></label>
+    </section>
+
+    <footer>
+      <p data-t="private"></p>
+      <button type="button" class="line" id="reset" data-t="reset"></button>
+    </footer>
+  </div>
+</main>
+<div class="till">
+  <button type="button" class="main" id="share" data-t="share" hidden></button>
+  <button type="button" class="main" id="download" data-t="download"></button>
+  <button type="button" id="copy" data-t="copy" hidden></button>
+  <span id="said" role="status"></span>
+</div>
+<dialog id="hold"><p data-t="hold"></p><img id="hold-image" alt=""><button type="button" class="main" id="hold-close" data-t="close"></button></dialog>
+<noscript>This page needs JavaScript to draw the receipt.</noscript>
+</body>
+</html>
