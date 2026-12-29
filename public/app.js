@@ -154,14 +154,16 @@ function draw(printing = false) {
 
   const data = printable(result, state, today);
   [...$("items").children].forEach((li, n) => { li.querySelector("output").textContent = `${data.lines[n].hours}${data.gapHours}`; });
-  const over = result.share > 1;
-  if (over) $("over").textContent = text.over;
-  $("over").hidden = !over;
+  const wrong = items()[result.wrong];
+  $("over").textContent = wrong
+    ? text.wrong.replace("{x}", itemName(wrong, state.lang)).replace("{n}", new Intl.NumberFormat(state.lang, { maximumFractionDigits: 1 }).format(result.itemHours))
+    : result.overdrawn ? `${data.overdrawn}${["en", "ko"].includes(state.lang) ? ". " : "。"}${text.over}` : "";
+  $("over").hidden = !$("over").textContent;
   $("closing").placeholder = autoClosing(result, state);
 
   const canvas = $("receipt");
   render(canvas, data, state.style, state.format, state.lang);
-  canvas.setAttribute("aria-label", `${text.preview}: ${data.title}. ${data.lines.map((l) => `${l.name} ${l.hours}${data.gapHours}`).join(", ")}. ${data.t.total} ${data.total}${data.gapHours}. ${data.closing}`);
+  canvas.setAttribute("aria-label", `${text.preview}: ${data.title}. ${data.lines.map((l) => `${l.name} ${l.hours}${data.gapHours}`).join(", ")}. ${data.t.total} ${data.total}${data.gapHours}. ${data.overdrawn ? `${data.overdrawn}. ${data.roast} ` : ""}${data.closing}`);
   document.documentElement.style.setProperty("--stage", STAGE[state.style]);
   document.querySelector('meta[name="theme-color"]').content = STAGE[state.style];
   if (printing) {

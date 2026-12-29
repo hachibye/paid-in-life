@@ -24,8 +24,9 @@ const LATIN = {
 };
 
 class Pen {
-  constructor(ctx, width, pad, lang, face, ink) {
-    Object.assign(this, { ctx, w: width, pad, lang, face, ink, y: 0, tears: [] });
+  constructor(ctx, theme, lang) {
+    const { width, pad, face, ink, alarm } = theme;
+    Object.assign(this, { ctx, w: width, pad, lang, face, ink, alarm, y: 0, tears: [] });
   }
 
   font(size, weight = 400, face = this.face) {
@@ -131,6 +132,14 @@ class Pen {
     this.put(amount, this.w - this.pad, base, { ...o, size, align: "right", ...o.right });
   }
 
+  // The red note when a day holds more than 24 hours.
+  overdraft(d, o = {}) {
+    if (!d.overdrawn) return;
+    this.para(d.overdrawn, { size: 27, weight: 700, color: this.alarm, lead: 1.45, ...o });
+    this.para(d.roast, { size: 23, weight: 600, color: this.alarm, lead: 1.45, sentence: true, ...o });
+    this.gap(18);
+  }
+
   rule(o = {}) {
     const { ctx } = this;
     this.y += o.before ?? 18;
@@ -178,7 +187,7 @@ const facts = (d) => [d.equalDays, d.equalWork, d.equalShare, d.equalLife];
 
 const THEMES = {
   konbini: {
-    face: "mono", ink: "#23282b", width: 700, pad: 54,
+    face: "mono", ink: "#23282b", alarm: "#c4261d", width: 700, pad: 54,
     paper(ctx, w, h) {
       ctx.fillStyle = "#fcfdfb";
       ctx.beginPath();
@@ -210,10 +219,11 @@ const THEMES = {
       p.row(d.t.total, `${d.total}${d.gapHours}`, { size: 46, weight: 700 });
       p.gap(4);
       p.row(d.t.payment, d.t.life, { size: 23 });
-      p.row(d.t.change, "0", { size: 23 });
+      p.row(d.t.change, d.change, { size: 23, right: d.overdrawn ? { color: p.alarm, weight: 700 } : {} });
       p.rule({ dash: [9, 7], before: 12, after: 8 });
       facts(d).forEach((fact) => p.para(fact, { size: 22, lead: 1.5 }));
       p.gap(22);
+      p.overdraft(d, { align: "center" });
       p.para(d.closing, { sentence: true, size: 29, weight: 600, align: "center", lead: 1.5 });
       p.gap(24);
       p.barcode(p.w / 2 - 190, p.y, 380, 62);
@@ -225,7 +235,7 @@ const THEMES = {
   },
 
   typewriter: {
-    face: "type", ink: "#2c2621", width: 740, pad: 66, tilt: -0.012,
+    face: "type", ink: "#2c2621", alarm: "#a92a1e", width: 740, pad: 66, tilt: -0.012,
     paper(ctx, w, h) {
       ctx.fillStyle = "#efe3c8";
       ctx.fillRect(0, 0, w, h);
@@ -255,6 +265,7 @@ const THEMES = {
       const top = p.y;
       facts(d).forEach((fact) => p.para(fact, { size: 21, lead: 1.55 }));
       p.gap(30);
+      p.overdraft(d);
       p.para(d.closing, { sentence: true, size: 30, weight: 600, lead: 1.5 });
       p.gap(40);
       p.para(d.t.refund, { size: 18, lead: 1.5, alpha: 0.75 });
@@ -277,7 +288,7 @@ const THEMES = {
   },
 
   cinema: {
-    face: "heavy", ink: "#2a1408", width: 720, pad: 60, notch: 26,
+    face: "heavy", ink: "#2a1408", alarm: "#8f1006", width: 720, pad: 60, notch: 26,
     paper(ctx, w, h, tears) {
       ctx.fillStyle = "#f0a92e";
       notched(ctx, w, h, tears, 26, 10);
@@ -310,6 +321,7 @@ const THEMES = {
       p.para(d.equalLife, { size: 23, weight: 500, align: "center", lead: 1.4 });
       p.gap(18);
       p.tear();
+      p.overdraft(d, { align: "center" });
       p.para(d.closing, { sentence: true, size: 33, weight: 700, align: "center", lead: 1.4 });
       p.gap(16);
       p.para(`${d.customer}  ·  ${d.today}`, { size: 20, weight: 500, align: "center", lead: 1.5 });
@@ -320,7 +332,7 @@ const THEMES = {
   },
 
   boarding: {
-    face: "sans", ink: "#14243c", width: 740, pad: 50, notch: 22,
+    face: "sans", ink: "#14243c", alarm: "#c4321f", width: 740, pad: 50, notch: 22,
     paper(ctx, w, h, tears) {
       ctx.fillStyle = "#fdfdfb";
       notched(ctx, w, h, tears, 22, 26);
@@ -379,6 +391,7 @@ const THEMES = {
       p.para(d.equalWork, { size: 21, lead: 1.5 });
       p.para(d.equalLife, { size: 21, lead: 1.5 });
       p.tear();
+      p.overdraft(d);
       p.para(d.closing, { sentence: true, size: 31, weight: 600, lead: 1.4 });
       p.gap(22);
       p.barcode(p.pad, p.y, p.w - p.pad * 2, 76);
@@ -390,7 +403,7 @@ const THEMES = {
   },
 
   annual: {
-    face: "book", ink: "#1c2430", width: 780, pad: 66,
+    face: "book", ink: "#1c2430", alarm: "#c4261d", width: 780, pad: 66,
     paper(ctx, w, h) {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
@@ -425,6 +438,7 @@ const THEMES = {
       p.para(d.equalLife, { size: 22, face: "sans", lead: 1.5 });
       p.gap(30);
       p.para(d.t.auditor, { size: 20, face: "sans", weight: 600, color: "#24497e", lead: 1.5 });
+      p.overdraft(d);
       p.para(d.closing, { sentence: true, size: 33, lead: 1.5 });
       p.gap(26);
       p.para(d.t.refund, { size: 17, face: "sans", lead: 1.5, alpha: 0.7 });
@@ -434,7 +448,7 @@ const THEMES = {
   },
 
   luxe: {
-    face: "serif", ink: "#eee6d6", width: 700, pad: 84,
+    face: "serif", ink: "#eee6d6", alarm: "#ff7f6b", width: 700, pad: 84,
     paper(ctx, w, h) {
       ctx.fillStyle = "#171513";
       ctx.fillRect(0, 0, w, h);
@@ -456,6 +470,7 @@ const THEMES = {
       p.para(d.equalDays, { size: 21, align: "center", lead: 1.8, alpha: 0.75 });
       p.para(d.equalLife, { size: 21, align: "center", lead: 1.6, alpha: 0.75 });
       p.gap(48);
+      p.overdraft(d, { align: "center" });
       p.para(d.closing, { sentence: true, size: 30, align: "center", lead: 1.6 });
       p.gap(58);
       p.para(`${d.customer}  ·  ${d.today}`, { size: 18, align: "center", alpha: 0.7 });
@@ -466,7 +481,7 @@ const THEMES = {
   },
 
   pharmacy: {
-    face: "sans", ink: "#0d5a4a", width: 700, pad: 56,
+    face: "sans", ink: "#0d5a4a", alarm: "#b3362f", width: 700, pad: 56,
     paper(ctx, w, h) {
       ctx.fillStyle = "#fdfefc";
       ctx.fillRect(0, 0, w, h);
@@ -509,6 +524,7 @@ const THEMES = {
       ctx.lineWidth = 3;
       ctx.strokeRect(p.pad, top, p.w - p.pad * 2, p.y - top);
       p.gap(24);
+      p.overdraft(d, { align: "center" });
       p.para(d.closing, { sentence: true, size: 30, weight: 700, align: "center", lead: 1.5 });
       p.gap(14);
       p.para(d.t.effect, { size: 21, align: "center", color: "#b3362f", weight: 600, lead: 1.5 });
@@ -518,7 +534,7 @@ const THEMES = {
   },
 
   album: {
-    face: "heavy", ink: "#fbf1dc", width: 740, pad: 54,
+    face: "heavy", ink: "#fbf1dc", alarm: "#ffab96", width: 740, pad: 54,
     paper(ctx, w, h) {
       ctx.fillStyle = "#2536a8";
       ctx.fillRect(0, 0, w, h);
@@ -564,6 +580,7 @@ const THEMES = {
       p.para(`${d.equalDays}  /  ${d.equalShare}`, { size: 22, weight: 500, lead: 1.5 });
       p.para(d.equalLife, { size: 22, weight: 500, lead: 1.4 });
       p.gap(22);
+      p.overdraft(d);
       p.para(d.closing, { sentence: true, size: 33, weight: 700, lead: 1.4 });
       p.gap(16);
       p.para(`${d.customer}  ·  ${d.today}  ·  ${d.t.refund}`, { size: 18, weight: 500, lead: 1.5 });
@@ -573,7 +590,7 @@ const THEMES = {
   },
 
   library: {
-    face: "type", ink: "#2b2a33", width: 720, pad: 52,
+    face: "type", ink: "#2b2a33", alarm: "#b5372d", width: 720, pad: 52,
     paper(ctx, w, h) {
       ctx.fillStyle = "#f6f1e3";
       ctx.beginPath();
@@ -614,6 +631,7 @@ const THEMES = {
       p.row(d.t.total, `${d.total}${d.gapHours}`, { size: 40, weight: 600 });
       facts(d).forEach((fact) => p.para(fact, { size: 21, lead: 1.5 }));
       p.gap(24);
+      p.overdraft(d);
       p.para(d.closing, { sentence: true, size: 30, weight: 600, lead: 1.5 });
       p.gap(24);
       p.para(`${d.t.due}: ${d.t.never}`, { size: 25, weight: 600, color: "#c2473d", lead: 1.5 });
@@ -657,6 +675,14 @@ export function autoClosing(result, state) {
   return fill(text.closers[state.mode], { p: span, x: word });
 }
 
+// Waiting for someone deserves its own remark, also when it is a hand-written item.
+const LONGING = /等.*(回|訊息|他|她|你)|想(念|他|她|你)|返信|待つ|会いたい|waiting for|missing (him|her|them|you)|답장|기다|그리/i;
+
+function roastFor(result, state) {
+  const longing = result.lines.some(({ item, tenths }) => tenths > 0 && (["waiting", "missing", "reread"].includes(item.id) || LONGING.test(item.name || "")));
+  return longing ? "love" : state.mode;
+}
+
 // Everything the drawings need, as finished text.
 export function printable(result, state, today) {
   const { lang } = state;
@@ -695,6 +721,9 @@ export function printable(result, state, today) {
     closing: state.closing.trim() || autoClosing(result, state),
     end: `${state.end.slice(8)} ${MONTHS[Number(state.end.slice(5, 7)) - 1]} ${state.end.slice(0, 4)}`,
     fromCode: code(state.start), toCode: code(state.end), fromYear: state.start.slice(0, 4), toYear: state.end.slice(0, 4),
+    overdrawn: result.overdrawn ? fill(t.overdrawn, { n: short.format(result.dayHours) }) : "",
+    roast: t.roast[roastFor(result, state)],
+    change: result.overdrawn ? `${one.format(24 - result.dayHours)}${lang === "en" ? " h" : ` ${t.hours}`}` : "0",
     signature: state.signature,
   };
 }
@@ -703,7 +732,7 @@ export function render(canvas, data, style, format, lang) {
   const theme = THEMES[style] || THEMES.konbini;
   const [W, H] = FORMATS[format];
   const measure = document.createElement("canvas").getContext("2d");
-  const dry = new Pen(measure, theme.width, theme.pad, lang, theme.face, theme.ink);
+  const dry = new Pen(measure, theme, lang);
   theme.draw(dry, data);
   const height = dry.y;
 
@@ -725,6 +754,6 @@ export function render(canvas, data, style, format, lang) {
   theme.paper(ctx, theme.width, height, dry.tears);
   ctx.restore();
   theme.paper(ctx, theme.width, height, dry.tears);
-  theme.draw(new Pen(ctx, theme.width, theme.pad, lang, theme.face, theme.ink), data);
+  theme.draw(new Pen(ctx, theme, lang), data);
   ctx.restore();
 }

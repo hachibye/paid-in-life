@@ -58,6 +58,20 @@ test("printed lines add up to the printed total, and shares are consistent", () 
   assert.ok(receipt(daily(1440, 60), ...Y).share > 1);
 });
 
+test("a day with more than 24 hours is noticed", () => {
+  const eight = (per) => ({ value: 8, unit: "hour", times: 1, per });
+  const r = receipt([eight("day"), eight("workday"), eight("day"), eight("day")], ...Y); // sleep, work, rest, waiting
+  assert.equal(r.dayHours, 32);
+  assert.ok(r.overdrawn && r.wrong === -1);
+  assert.equal(r.top, r.lines[3], "the later item wins a tie");
+  assert.ok(!receipt([eight("day"), eight("day"), eight("day")], ...Y).overdrawn, "exactly 24 hours is fine");
+  assert.ok(!receipt([eight("workday"), eight("workday"), eight("weekend"), eight("weekend")], ...Y).overdrawn, "different days do not add up");
+  const typo = receipt([eight("day"), { value: 30, unit: "hour", times: 1, per: "day" }], ...Y);
+  assert.deepEqual([typo.wrong, typo.itemHours], [1, 30]);
+  assert.equal(receipt([eight("workday"), eight("day")], "2026-12-26", "2026-12-27").dayHours, 8, "a weekend has no workdays");
+  for (const mode of Object.keys(PRESETS)) assert.ok(!receipt(items(PRESETS[mode]), ...Y).overdrawn, mode);
+});
+
 test("full years are recognised", () => {
   assert.ok(isFullYear(...Y));
   assert.ok(!isFullYear("2025-01-01", "2026-12-31") && !isFullYear("2026-01-01", "2026-12-30"));

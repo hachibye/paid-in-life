@@ -42,6 +42,15 @@ const clean = (value, max) => {
 
 export const minutesOf = (item) => clean(item.value, 10000) * (item.unit === "hour" ? 60 : 1);
 
+// Hours an item takes on a workday and on a weekend day; rarer things are spread evenly.
+export function dailyHours(item, periodDays) {
+  const hours = (minutesOf(item) * clean(item.times, 1000)) / 60;
+  const spread = { day: 1, week: 7, month: 365.2425 / 12, year: 365.2425, once: periodDays }[item.per];
+  if (item.per === "workday") return [hours, 0];
+  if (item.per === "weekend") return [0, hours];
+  return spread ? [hours / spread, hours / spread] : [0, 0];
+}
+
 // Hours are kept as whole tenths, so the printed lines always add up to the printed total.
 export function receipt(items, start, end) {
   const units = periodUnits(start, end);
@@ -52,9 +61,13 @@ export function receipt(items, start, end) {
   });
   const tenths = lines.reduce((sum, line) => sum + line.tenths, 0);
   const hours = tenths / 10;
-  const top = lines.reduce((best, line) => (line.tenths > (best ? best.tenths : 0) ? line : best), null);
+  // On a tie the later item wins: people add what is on their mind last.
+  const top = lines.reduce((best, line) => (line.tenths > 0 && line.tenths >= (best ? best.tenths : 0) ? line : best), null);
   const share = hours / (units.day * 24);
-  return { lines, hours, days: hours / 24, workdays: hours / 8, share, lifeYears: share * LIFE_YEARS, top, periodDays: units.day };
+  const daily = items.map((item) => dailyHours(item, units.day).map((h, n) => (units[n ? "weekend" : "workday"] ? h : 0)));
+  const dayHours = Math.max(...[0, 1].map((n) => daily.reduce((sum, pair) => sum + pair[n], 0)));
+  const wrong = daily.findIndex((pair) => Math.max(...pair) > 24.04); // one thing alone cannot take more than a day
+  return { dayHours, itemHours: wrong < 0 ? 0 : Math.max(...daily[wrong]), overdrawn: dayHours > 24.04, wrong, lines, hours, days: hours / 24, workdays: hours / 8, share, lifeYears: share * LIFE_YEARS, top, periodDays: units.day };
 }
 
 export function isFullYear(start, end) {
