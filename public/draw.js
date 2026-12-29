@@ -4,7 +4,7 @@ import { LIFE_YEARS, isFullYear } from "./calc.js";
 import { TEXT, fill } from "./i18n.js";
 
 export const FORMATS = { post: [1080, 1350], story: [1080, 1920] };
-export const STAGE = { konbini: "#a9cbb9", typewriter: "#4b382b", cinema: "#17151f", boarding: "#8fbbd6", annual: "#c9ced6", luxe: "#a39a8c" };
+export const STAGE = { konbini: "#a9cbb9", typewriter: "#4b382b", cinema: "#17151f", boarding: "#8fbbd6", annual: "#c9ced6", luxe: "#a39a8c", pharmacy: "#f0b7b3", album: "#f0805e", library: "#2f5a5c" };
 
 const BARS = "2112142133112313111131231321132122222313112131132122221321312313111323111321132312122331112"; // Code 128: TIME IS LIFE
 
@@ -115,15 +115,16 @@ class Pen {
     const size = o.size || 28;
     const amountWidth = this.width(amount, { ...o, size, ...o.right });
     const top = this.y;
-    const max = this.w - this.pad * 2 - amountWidth - 28;
+    const left = o.x ?? this.pad;
+    const max = this.w - this.pad - left - amountWidth - 28;
     const lines = this.wrap(name, max, { ...o, size });
     lines.forEach((line) => {
       this.y += size * 1.4;
-      this.put(line, this.pad, this.y - size * 0.25, { ...o, size });
+      this.put(line, left, this.y - size * 0.25, { ...o, size });
     });
     const base = top + size * 1.4 - size * 0.25;
     if (o.dots) {
-      const from = this.pad + this.width(lines[0], { ...o, size }) + 14;
+      const from = left + this.width(lines[0], { ...o, size }) + 14;
       const dot = this.width(".", { size, weight: 400 }) * 1.25;
       for (let x = this.w - this.pad - amountWidth - 14 - dot; x > from; x -= dot) this.put(".", x, base, { size, alpha: 0.6 });
     }
@@ -463,6 +464,163 @@ const THEMES = {
       p.gap(66);
     },
   },
+
+  pharmacy: {
+    face: "sans", ink: "#0d5a4a", width: 700, pad: 56,
+    paper(ctx, w, h) {
+      ctx.fillStyle = "#fdfefc";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#dfeae5"; // the folded flap of the bag
+      ctx.fillRect(0, 0, w, 46);
+      ctx.fillStyle = "#b9cdc5";
+      ctx.fillRect(0, 45, w, 2);
+    },
+    draw(p, d) {
+      const { ctx } = p;
+      p.gap(124);
+      p.put(d.t.rx, p.w / 2, p.y, { size: 62, weight: 700, align: "center", track: 10, max: p.w - 200 });
+      p.gap(14);
+      p.para(d.title, { size: 21, weight: 600, align: "center", track: 3 });
+      p.gap(18);
+      p.put(d.customer, p.w / 2, p.y + 34, { size: 36, weight: 600, align: "center", max: p.w - p.pad * 2 });
+      p.gap(58);
+      p.rule({ before: 0, after: 8, thick: 3 });
+      p.row(d.subtitle, d.today, { size: 21 });
+      p.gap(14);
+      for (const line of d.lines) {
+        const top = p.y;
+        p.gap(10);
+        p.row(line.name, `${line.hours}${d.gapHours}`, { size: 29, weight: 700, x: p.pad + 20 });
+        p.para(line.dose, { size: 21, x: p.pad + 20, max: p.w - p.pad * 2 - 20, lead: 1.4 });
+        p.gap(8);
+        ctx.fillRect(p.pad, top + 14, 6, p.y - top - 18);
+      }
+      p.gap(14);
+      const top = p.y;
+      p.gap(14);
+      const pad = p.pad;
+      p.pad += 24;
+      p.row(d.t.totalDose, `${d.total}${d.gapHours}`, { size: 42, weight: 700 });
+      p.para(`${d.equalDays}  /  ${d.equalShare}`, { size: 21 });
+      p.para(d.equalLife, { size: 21 });
+      p.pad = pad;
+      p.gap(18);
+      ctx.strokeStyle = p.ink;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(p.pad, top, p.w - p.pad * 2, p.y - top);
+      p.gap(24);
+      p.para(d.closing, { sentence: true, size: 30, weight: 700, align: "center", lead: 1.5 });
+      p.gap(14);
+      p.para(d.t.effect, { size: 21, align: "center", color: "#b3362f", weight: 600, lead: 1.5 });
+      signature(p, d);
+      p.gap(38);
+    },
+  },
+
+  album: {
+    face: "heavy", ink: "#fbf1dc", width: 740, pad: 54,
+    paper(ctx, w, h) {
+      ctx.fillStyle = "#2536a8";
+      ctx.fillRect(0, 0, w, h);
+    },
+    draw(p, d) {
+      const { ctx } = p;
+      p.gap(50);
+      p.row("STEREO", `No.${d.number}`, { size: 22, weight: 700, track: 2 });
+      p.gap(20);
+      // Each ring is one item; its width is that item's part of the total.
+      const inks = ["#f6b93b", "#ef6a4c", "#fbf1dc", "#7fc4b8", "#e7a0b4"];
+      const outer = 176;
+      const inner = 38;
+      const x = p.w / 2;
+      const y = p.y + outer;
+      const disc = (radius, color) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      disc(outer, inks[0]);
+      let radius = outer;
+      d.lines.filter((line) => line.part > 0).forEach((line, n) => {
+        disc(radius, inks[n % inks.length]);
+        radius -= (outer - inner) * line.part;
+      });
+      disc(inner, "#14195a");
+      disc(9, "#fbf1dc");
+      p.gap(outer * 2 + 26);
+      p.para(d.title, { size: 78, weight: 800, lead: 1.05 });
+      p.para(d.subtitle, { size: 24, weight: 500, lead: 1.6 });
+      p.gap(14);
+      p.para(d.t.tracks, { size: 20, weight: 700, color: "#f6b93b", lead: 1.5 });
+      d.lines.forEach((line, n) => {
+        const top = p.y;
+        p.row(line.name, `${line.hours}${d.gapHours}`, { size: 28, weight: 600, x: p.pad + 48 });
+        p.put(String(n + 1), p.pad, top + 28 * 1.15, { size: 28, weight: 600, color: "#f6b93b" });
+        p.gap(4);
+      });
+      p.rule({ before: 12, after: 6, thick: 3 });
+      p.row(d.t.running, `${d.total}${d.gapHours}`, { size: 42, weight: 800 });
+      p.para(`${d.equalDays}  /  ${d.equalShare}`, { size: 22, weight: 500, lead: 1.5 });
+      p.para(d.equalLife, { size: 22, weight: 500, lead: 1.4 });
+      p.gap(22);
+      p.para(d.closing, { sentence: true, size: 33, weight: 700, lead: 1.4 });
+      p.gap(16);
+      p.para(`${d.customer}  ·  ${d.today}  ·  ${d.t.refund}`, { size: 18, weight: 500, lead: 1.5 });
+      signature(p, d, { align: "left" });
+      p.gap(40);
+    },
+  },
+
+  library: {
+    face: "type", ink: "#2b2a33", width: 720, pad: 52,
+    paper(ctx, w, h) {
+      ctx.fillStyle = "#f6f1e3";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, w, h, 18);
+      ctx.fill();
+    },
+    draw(p, d) {
+      const { ctx } = p;
+      const blue = "#8fb0c9";
+      const stamp = "#5a3f9c";
+      const first = 188; // where the date column ends
+      p.gap(54);
+      p.para(d.t.card, { size: 42, weight: 600, align: "center", lead: 1.3 });
+      p.para(d.subtitle, { size: 23, align: "center", lead: 1.6 });
+      p.gap(14);
+      p.row(`${d.t.customer}  ${d.customer}`, `No.${d.number}`, { size: 22 });
+      p.rule({ before: 14, after: 0, thick: 4, color: "#c2473d", x0: 0, x1: p.w });
+      const top = p.y;
+      p.gap(6);
+      p.put(d.t.due, p.pad, p.y + 27, { size: 19, max: first - p.pad - 10 });
+      p.row(d.t.item, d.t.hours === "h" ? "hours" : d.t.hours, { size: 19, x: first + 22 });
+      p.rule({ before: 8, after: 0, thick: 2, color: blue, x0: 0, x1: p.w });
+      d.lines.forEach((line, n) => {
+        const start = p.y;
+        p.gap(11);
+        p.row(line.name, line.hours, { size: 27, x: first + 22 });
+        p.gap(9);
+        ctx.save();
+        ctx.translate(p.pad - 8 + ((n * 7) % 9), start + 39 + ((n * 5) % 6) - 3);
+        ctx.rotate((((n * 37) % 11) - 5) * 0.011);
+        p.put(d.end, 0, 0, { size: 21, weight: 600, color: stamp, alpha: 0.62 + ((n * 3) % 4) * 0.1, max: first - p.pad - 6 });
+        ctx.restore();
+        p.rule({ before: 0, after: 0, thick: 2, color: blue, x0: 0, x1: p.w });
+      });
+      ctx.fillStyle = "#c2473d";
+      ctx.fillRect(first, top, 2.5, p.y - top);
+      p.gap(12);
+      p.row(d.t.total, `${d.total}${d.gapHours}`, { size: 40, weight: 600 });
+      facts(d).forEach((fact) => p.para(fact, { size: 21, lead: 1.5 }));
+      p.gap(24);
+      p.para(d.closing, { sentence: true, size: 30, weight: 600, lead: 1.5 });
+      p.gap(24);
+      p.para(`${d.t.due}: ${d.t.never}`, { size: 25, weight: 600, color: "#c2473d", lead: 1.5 });
+      signature(p, d, { align: "left" });
+      p.gap(38);
+    },
+  },
 };
 
 function notched(ctx, w, h, tears, r, corner) {
@@ -526,6 +684,8 @@ export function printable(result, state, today) {
       detail: `${short.format(Number(item.value) || 0)} ${item.unit === "hour" ? t.hr : t.min} × ${short.format(count)}`,
       percent: percent.format(result.hours ? tenths / 10 / result.hours : 0),
       ratio: tenths / most,
+      part: result.hours ? tenths / 10 / result.hours : 0,
+      dose: fill(t.dose, { p: text.pers[item.per], t: short.format(Number(item.times) || 0), v: short.format(Number(item.value) || 0), u: text.units[item.unit] }),
     })),
     total: one.format(result.hours),
     equalDays: say(t.equalDays, one.format(result.days)),
@@ -533,6 +693,7 @@ export function printable(result, state, today) {
     equalShare: say(t.equalShare, percent.format(result.share)),
     equalLife: say(t.equalLife, one.format(result.lifeYears)),
     closing: state.closing.trim() || autoClosing(result, state),
+    end: `${state.end.slice(8)} ${MONTHS[Number(state.end.slice(5, 7)) - 1]} ${state.end.slice(0, 4)}`,
     fromCode: code(state.start), toCode: code(state.end), fromYear: state.start.slice(0, 4), toYear: state.end.slice(0, 4),
     signature: state.signature,
   };

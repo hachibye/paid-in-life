@@ -29,7 +29,7 @@ Cloudflare Dashboard → Workers & Pages → 建立 Pages 專案，連接 Git �
 |---|---|
 | `public/calc.js` | 期間與時數計算 |
 | `public/i18n.js` | 繁中、日、英、韓文案與預設項目 |
-| `public/draw.js` | 六種收據樣式，預覽與下載是同一張圖 |
+| `public/draw.js` | 九種收據樣式，預覽與下載是同一張圖 |
 | `public/app.js` | 表單、分享與下載 |
 
 計算方式：工作日為週一到週五，不扣國定假日；每行四捨五入到 0.1 小時，合計為各行相加；人生占比以 80 年計。
