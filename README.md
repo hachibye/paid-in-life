@@ -19,7 +19,7 @@ Cloudflare Dashboard → Workers & Pages → 建立 Pages 專案，連接 Git �
 
 - Framework preset：None
 - Build command：留空
-- Build output directory：`public`
+- Build output directory：`public`（`wrangler.toml` 已指定，以檔案為準）
 
 專案名稱要填 `paid-in-life`，網址才會是 `paid-in-life.pages.dev`。若改用其他網址，請同步修改 `public/index.html` 裡的 `canonical`、`og:url` 與 `og:image`。
 
