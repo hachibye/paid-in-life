@@ -319,3 +319,4 @@ for (const id of ["start", "end", "closing", "customer"]) $(id).addEventListener
 
 build();
 draw(true);
+document.documentElement.dataset.ready = "yes"; // see retry.js
