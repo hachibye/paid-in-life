@@ -14,7 +14,7 @@ const presetItems = (mode) => PRESETS[mode].map(toItem);
 function fresh(lang) {
   return {
     lang, mode: "life", style: "konbini", format: "post", period: "this", start: `${thisYear}-01-01`, end: `${thisYear}-12-31`,
-    customer: "", closing: "", signature: true, items: Object.fromEntries(Object.keys(PRESETS).map((mode) => [mode, presetItems(mode)])),
+    customer: "", closing: "", items: Object.fromEntries(Object.keys(PRESETS).map((mode) => [mode, presetItems(mode)])),
   };
 }
 
@@ -211,7 +211,6 @@ function build() {
   }));
   $("dates").hidden = state.period !== "custom";
   for (const id of ["start", "end", "closing", "customer"]) $(id).value = state[id];
-  $("signature").checked = state.signature;
 }
 
 function setPeriod(key) {
@@ -317,7 +316,6 @@ $("add").onclick = () => addItem({ id: null, value: 30, unit: "min", times: 1, p
 $("lang").onchange = (event) => { state.lang = event.target.value; build(); draw(); };
 $("reset").onclick = () => { state = fresh(state.lang); build(); draw(true); scrollTo(0, 0); };
 for (const id of ["start", "end", "closing", "customer"]) $(id).addEventListener("input", (event) => { state[id] = event.target.value; draw(); });
-$("signature").onchange = (event) => { state.signature = event.target.checked; draw(); };
 
 build();
 draw(true);

@@ -179,10 +179,6 @@ class Pen {
   }
 }
 
-const signature = (p, d, o = {}) => {
-  if (d.signature) p.para("adamah.dev", { size: 17, align: "center", alpha: 0.6, lead: 1.5, ...o });
-};
-
 const facts = (d) => [d.equalDays, d.equalWork, d.equalShare, d.equalLife];
 
 const THEMES = {
@@ -229,7 +225,6 @@ const THEMES = {
       p.barcode(p.w / 2 - 190, p.y, 380, 62);
       p.gap(72);
       p.para(d.t.refund, { size: 19, align: "center", lead: 1.5 });
-      signature(p, d);
       p.gap(34);
     },
   },
@@ -267,9 +262,8 @@ const THEMES = {
       p.gap(30);
       p.overdraft(d);
       p.para(d.closing, { sentence: true, size: 30, weight: 600, lead: 1.5 });
-      p.gap(40);
+      p.gap(78);
       p.para(d.t.refund, { size: 18, lead: 1.5, alpha: 0.75 });
-      signature(p, d, { align: "left" });
       p.gap(52);
       p.jitter = false;
       const { ctx } = p;
@@ -326,7 +320,6 @@ const THEMES = {
       p.gap(16);
       p.para(`${d.customer}  ·  ${d.today}`, { size: 20, weight: 500, align: "center", lead: 1.5 });
       p.para(d.t.refund, { size: 18, align: "center", weight: 500, lead: 1.5 });
-      signature(p, d);
       p.gap(34);
     },
   },
@@ -397,7 +390,6 @@ const THEMES = {
       p.barcode(p.pad, p.y, p.w - p.pad * 2, 76);
       p.gap(84);
       p.para(d.t.refund, { size: 18, lead: 1.5 });
-      signature(p, d, { align: "left" });
       p.gap(30);
     },
   },
@@ -442,7 +434,6 @@ const THEMES = {
       p.para(d.closing, { sentence: true, size: 33, lead: 1.5 });
       p.gap(26);
       p.para(d.t.refund, { size: 17, face: "sans", lead: 1.5, alpha: 0.7 });
-      signature(p, d, { align: "left", face: "sans" });
       p.gap(50);
     },
   },
@@ -475,7 +466,6 @@ const THEMES = {
       p.gap(58);
       p.para(`${d.customer}  ·  ${d.today}`, { size: 18, align: "center", alpha: 0.7 });
       p.para(d.t.refund, { size: 18, align: "center", alpha: 0.7, lead: 1.8 });
-      signature(p, d);
       p.gap(66);
     },
   },
@@ -528,7 +518,6 @@ const THEMES = {
       p.para(d.closing, { sentence: true, size: 30, weight: 700, align: "center", lead: 1.5 });
       p.gap(14);
       p.para(d.t.effect, { size: 21, align: "center", color: "#b3362f", weight: 600, lead: 1.5 });
-      signature(p, d);
       p.gap(38);
     },
   },
@@ -584,7 +573,6 @@ const THEMES = {
       p.para(d.closing, { sentence: true, size: 33, weight: 700, lead: 1.4 });
       p.gap(16);
       p.para(`${d.customer}  ·  ${d.today}  ·  ${d.t.refund}`, { size: 18, weight: 500, lead: 1.5 });
-      signature(p, d, { align: "left" });
       p.gap(40);
     },
   },
@@ -635,7 +623,6 @@ const THEMES = {
       p.para(d.closing, { sentence: true, size: 30, weight: 600, lead: 1.5 });
       p.gap(24);
       p.para(`${d.t.due}: ${d.t.never}`, { size: 25, weight: 600, color: "#c2473d", lead: 1.5 });
-      signature(p, d, { align: "left" });
       p.gap(38);
     },
   },
@@ -724,7 +711,6 @@ export function printable(result, state, today) {
     overdrawn: result.overdrawn ? fill(t.overdrawn, { n: short.format(result.dayHours) }) : "",
     roast: t.roast[roastFor(result, state)],
     change: result.overdrawn ? `${one.format(24 - result.dayHours)}${lang === "en" ? " h" : ` ${t.hours}`}` : "0",
-    signature: state.signature,
   };
 }
 
