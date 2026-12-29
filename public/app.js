@@ -116,7 +116,9 @@ function build() {
   document.querySelectorAll("[data-label]").forEach((node) => node.setAttribute("aria-label", text[node.dataset.label]));
   options($("lang"), Object.entries(LANGS), state.lang);
   choices("modes", text.modes, state.mode, (key) => { state.mode = key; state.closing = ""; });
-  choices("styles", text.styles, state.style, (key) => { state.style = key; });
+  // While an update is going live, wording and drawings may briefly be from different versions.
+  if (!STAGE[state.style] || !text.styles[state.style]) state.style = "konbini";
+  choices("styles", Object.fromEntries(Object.entries(text.styles).filter(([key]) => STAGE[key])), state.style, (key) => { state.style = key; });
   choices("formats", text.formats, state.format, (key) => { state.format = key; });
   choices("periods", text.periods, state.period, setPeriod);
   $("items").replaceChildren(...items().map(row));

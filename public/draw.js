@@ -593,7 +593,7 @@ const THEMES = {
       p.rule({ before: 14, after: 0, thick: 4, color: "#c2473d", x0: 0, x1: p.w });
       const top = p.y;
       p.gap(6);
-      p.put(d.t.due, p.pad, p.y + 27, { size: 19, max: first - p.pad - 10 });
+      p.put(d.t.due, p.pad, p.y + 22, { size: 19, max: first - p.pad - 10 });
       p.row(d.t.item, d.t.hours === "h" ? "hours" : d.t.hours, { size: 19, x: first + 22 });
       p.rule({ before: 8, after: 0, thick: 2, color: blue, x0: 0, x1: p.w });
       d.lines.forEach((line, n) => {
@@ -700,7 +700,7 @@ export function printable(result, state, today) {
 }
 
 export function render(canvas, data, style, format, lang) {
-  const theme = THEMES[style];
+  const theme = THEMES[style] || THEMES.konbini;
   const [W, H] = FORMATS[format];
   const measure = document.createElement("canvas").getContext("2d");
   const dry = new Pen(measure, theme.width, theme.pad, lang, theme.face, theme.ink);

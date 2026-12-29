@@ -74,6 +74,13 @@ test("every language has every text", () => {
   for (const rows of Object.values(PRESETS)) assert.ok(rows.length <= MAX_ITEMS);
 });
 
+test("every style has a name and a drawing", async () => {
+  const { STAGE } = await import("../public/draw.js");
+  const source = readFileSync(new URL("../public/draw.js", import.meta.url), "utf8");
+  assert.deepEqual(Object.keys(STAGE).sort(), Object.keys(TEXT.en.styles).sort());
+  for (const key of Object.keys(STAGE)) assert.match(source, new RegExp(`^  ${key}: \\{$`, "m"));
+});
+
 test("language choice", () => {
   assert.equal(pickLang(null, ["zh-TW"]), "zh-Hant");
   assert.equal(pickLang("ko", ["ja"]), "ko");
